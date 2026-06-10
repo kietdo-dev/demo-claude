@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* ----------------------------------------------------------------------------
+   VietGermany — Tailwind v4 CSS-first theme tokens.
+   Light theme, locked for the whole page. Single accent: garnet (the red shared
+   by the Vietnamese and German flags). Gold is a hairline-detail color only.
+---------------------------------------------------------------------------- */
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+
+  /* Neutrals: warm ink + paper (no cream-craft beige, no pure black/white) */
+  --color-paper: #fbfaf7;
+  --color-paper-dim: #f3f1ea;
+  --color-line: #e6e2d8;
+  --color-ink: #1b1a16;
+  --color-ink-700: #34322b;
+  --color-ink-500: #6b675c;
+  --color-ink-400: #8c887b;
+
+  /* Accent: garnet (shared flag red), used identically across the whole page */
+  --color-garnet: #b02834;
+  --color-garnet-deep: #7d1b24;
+  --color-garnet-soft: #f6e4e2;
+
+  /* Gold: brand-identity hairline detail only, never a CTA fill */
+  --color-gold: #b08a2e;
+
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply m-0 min-h-screen bg-paper font-sans text-ink antialiased;
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  #root {
+    @apply min-h-screen;
+  }
+
+  ::selection {
+    background-color: var(--color-garnet);
+    color: #fff;
+  }
+
+  /* Accessible, brand-tinted focus ring for keyboard users */
+  :focus-visible {
+    outline: 2px solid var(--color-garnet);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+
+  /* Fine paper grain for material depth — fixed, non-scrolling, no GPU cost */
+  .grain::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Animated draw-on bridge line used as the brand motif */
+  .bridge-stroke {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    pathLength: 1;
+  }
+}
+
+/* Reduced-motion: collapse all reveal/animation work to instant */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
