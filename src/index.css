@@ -17,6 +17,9 @@
   --color-ink-700: #34322b;
   --color-ink-500: #6b675c;
   --color-ink-400: #8c887b;
+  /* Deep ink for the single dark "moment" (CTA): warm near-black, not #000 */
+  --color-ink-900: #131210;
+  --color-ink-850: #1d1b16;
 
   /* Accent: garnet (shared flag red), used identically across the whole page */
   --color-garnet: #b02834;
@@ -27,6 +30,10 @@
   --color-gold: #b08a2e;
 
   --radius-card: 1.25rem;
+
+  /* Premium layered shadows, reused across cards + floating panels */
+  --shadow-lift: 0 30px 60px -35px rgba(27, 26, 22, 0.45);
+  --shadow-float: 0 24px 50px -24px rgba(27, 26, 22, 0.4);
 }
 
 @layer base {
@@ -83,6 +90,39 @@
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
     pathLength: 1;
+  }
+
+  /* Clip wrapper for masked line/word reveals (child translates up into view) */
+  .mask-line {
+    display: block;
+    overflow: hidden;
+    /* reveal room so descenders (g, y, p) aren't clipped at tight leading;
+       the negative margin cancels it so vertical rhythm is unchanged */
+    padding-bottom: 0.15em;
+    margin-bottom: -0.15em;
+  }
+
+  /* Frosted panel used for floating credential cards on imagery */
+  .glass {
+    background-color: color-mix(in srgb, var(--color-paper) 82%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* Faint engineering dot-grid — premium texture for dark/quiet panels */
+  .dot-grid {
+    background-image: radial-gradient(
+      currentColor 0.8px,
+      transparent 0.8px
+    );
+    background-size: 22px 22px;
+  }
+
+  /* Editorial display scale: fluid, tightens leading on large sizes */
+  .display-xl {
+    font-size: clamp(2.6rem, 1.4rem + 4.6vw, 5rem);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
   }
 }
 

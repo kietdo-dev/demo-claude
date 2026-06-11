@@ -1,70 +1,89 @@
-import { type ReactNode } from 'react'
-import { motion, useReducedMotion, type Variants } from 'motion/react'
+import { type ReactNode, useRef } from 'react'
+import { gsap, useGSAP, EASE_SOFT, prefersReducedMotion } from '../lib/gsap'
 
-const EASE = [0.16, 1, 0.3, 1] as const
+type Tag = 'div' | 'li' | 'section' | 'span' | 'ol' | 'ul'
 
 type RevealProps = {
   children: ReactNode
-  /** Stagger order within a group; multiplies the entrance delay. */
+  /** Entrance delay in seconds — used to stagger sibling reveals. */
   delay?: number
-  /** Vertical travel distance in px. */
+  /** Vertical travel distance in px (transform only, no layout shift). */
   y?: number
   className?: string
-  as?: 'div' | 'li' | 'section' | 'span'
+  as?: Tag
 }
 
 /**
- * Scroll-into-view entrance. Honors prefers-reduced-motion by rendering the
- * final state immediately. Animates transform + opacity only (GPU-friendly).
+ * Scroll-into-view entrance, GSAP + ScrollTrigger. `gsap.from` with
+ * immediateRender paints the hidden state before the trigger fires, so there's
+ * no flash. Animates transform + opacity only (GPU-friendly, no reflow).
+ * Reduced motion: no tween is created, so the element renders at rest.
  */
 export function Reveal({ children, delay = 0, y = 22, className, as = 'div' }: RevealProps) {
-  const reduce = useReducedMotion()
-  const MotionTag = motion[as]
+  const ref = useRef<HTMLElement>(null)
 
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return
+      gsap.from(ref.current, {
+        opacity: 0,
+        y,
+        duration: 0.8,
+        delay,
+        ease: EASE_SOFT,
+        scrollTrigger: { trigger: ref.current, start: 'top 88%', once: true },
+      })
+    },
+    { scope: ref },
+  )
+
+  const Element = as
   return (
-    <MotionTag
-      className={className}
-      initial={reduce ? false : { opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.7, delay, ease: EASE }}
-    >
+    // ref attaches to whichever intrinsic tag is chosen
+    <Element ref={ref as React.Ref<never>} className={className}>
       {children}
-    </MotionTag>
+    </Element>
   )
 }
 
-/** Container that staggers direct <Reveal.Item> children on enter. */
-const containerVariants: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
+type StaggerProps = {
+  children: ReactNode
+  className?: string
+  /** Per-child entrance offset in seconds. */
+  stagger?: number
+  y?: number
+  as?: Tag
 }
 
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
-}
+/**
+ * Reveals its DIRECT children in sequence from a single ScrollTrigger — one
+ * trigger for the whole group instead of one per card. Use for grids where the
+ * items should cascade in (e.g. the sector cards).
+ */
+export function Stagger({ children, className, stagger = 0.09, y = 26, as = 'div' }: StaggerProps) {
+  const ref = useRef<HTMLElement>(null)
 
-export function Stagger({ children, className }: { children: ReactNode; className?: string }) {
-  const reduce = useReducedMotion()
-  return (
-    <motion.div
-      className={className}
-      variants={reduce ? undefined : containerVariants}
-      initial={reduce ? false : 'hidden'}
-      whileInView={reduce ? undefined : 'show'}
-      viewport={{ once: true, amount: 0.2 }}
-    >
-      {children}
-    </motion.div>
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return
+      const items = ref.current ? Array.from(ref.current.children) : []
+      if (!items.length) return
+      gsap.from(items, {
+        opacity: 0,
+        y,
+        duration: 0.7,
+        ease: EASE_SOFT,
+        stagger,
+        scrollTrigger: { trigger: ref.current, start: 'top 85%', once: true },
+      })
+    },
+    { scope: ref },
   )
-}
 
-export function StaggerItem({ children, className }: { children: ReactNode; className?: string }) {
-  const reduce = useReducedMotion()
+  const Element = as
   return (
-    <motion.div className={className} variants={reduce ? undefined : itemVariants}>
+    <Element ref={ref as React.Ref<never>} className={className}>
       {children}
-    </motion.div>
+    </Element>
   )
 }

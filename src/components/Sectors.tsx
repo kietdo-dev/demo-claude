@@ -1,4 +1,5 @@
-import { Reveal } from './Reveal'
+import { Stagger } from './Reveal'
+import { SectionHeader } from './Section'
 import { SECTORS, type Sector } from '../content'
 
 function SectorCard({ sector, feature = false }: { sector: Sector; feature?: boolean }) {
@@ -7,7 +8,7 @@ function SectorCard({ sector, feature = false }: { sector: Sector; feature?: boo
   return (
     <a
       href="#cta"
-      className={`group relative isolate flex flex-col justify-end overflow-hidden rounded-card border border-line bg-ink ${
+      className={`group relative isolate flex flex-col justify-end overflow-hidden rounded-card border border-line bg-ink transition-[transform,box-shadow] duration-500 ease-out will-change-transform hover:-translate-y-1.5 hover:shadow-[0_40px_70px_-40px_rgba(27,26,22,0.65)] ${
         feature ? 'min-h-[22rem] lg:col-span-2 lg:row-span-2 lg:min-h-full' : 'min-h-[15rem]'
       }`}
     >
@@ -51,21 +52,18 @@ export function Sectors() {
   return (
     <section id="sectors" className="scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
       <div className="mx-auto max-w-7xl">
-        <Reveal className="max-w-2xl">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-[2.6rem] sm:leading-tight">
-            Where Vietnamese skills meet German demand
-          </h2>
-          <p className="mt-4 text-lg leading-relaxed text-ink-500">
-            Six programmes built around the roles German employers struggle most to fill.
-          </p>
-        </Reveal>
+        <SectionHeader
+          eyebrow="Programmes"
+          title="Where Vietnamese skills meet German demand"
+          intro="Six programmes built around the roles German employers struggle most to fill."
+        />
 
-        <Reveal delay={0.1} className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:auto-rows-[minmax(13rem,1fr)]">
+        <Stagger className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:auto-rows-[minmax(13rem,1fr)]">
           <SectorCard sector={feature} feature />
           {rest.map((s) => (
             <SectorCard key={s.title} sector={s} />
           ))}
-        </Reveal>
+        </Stagger>
       </div>
     </section>
   )

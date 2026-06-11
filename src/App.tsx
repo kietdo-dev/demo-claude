@@ -18,8 +18,8 @@ function App() {
         <LogoWall />
         <Stats />
         <Audiences />
-        <Process />
         <Sectors />
+        <Process />
         <Testimonials />
         <CtaBand />
       </main>

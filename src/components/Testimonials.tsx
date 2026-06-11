@@ -1,5 +1,6 @@
 import { Quotes } from '@phosphor-icons/react'
 import { Reveal } from './Reveal'
+import { SectionHeader } from './Section'
 import { TESTIMONIALS, type Testimonial } from '../content'
 
 function initials(name: string) {
@@ -36,11 +37,11 @@ export function Testimonials() {
   return (
     <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
       <div className="mx-auto max-w-7xl">
-        <Reveal className="max-w-2xl">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-[2.6rem] sm:leading-tight">
-            Two sides of the same placement
-          </h2>
-        </Reveal>
+        <SectionHeader
+          eyebrow="In their words"
+          title="Two sides of the same placement"
+          intro="The same programme, told by the employer who hired and the nurse who arrived."
+        />
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
           {TESTIMONIALS.map((t, i) => (
             <Card key={t.name} t={t} delay={i * 0.1} />

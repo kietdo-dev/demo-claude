@@ -1,5 +1,5 @@
 import { type ReactNode, useRef } from 'react'
-import { motion, useMotionValue, useSpring, useReducedMotion } from 'motion/react'
+import { gsap, useGSAP, prefersReducedMotion } from '../lib/gsap'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'light' | 'lightGhost'
 
@@ -13,7 +13,7 @@ type ButtonProps = {
 }
 
 const base =
-  'group relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-3 text-sm font-medium tracking-tight transition-colors duration-300 focus-visible:outline-2'
+  'group relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-3 text-sm font-medium tracking-tight transition-colors duration-300 focus-visible:outline-2 will-change-transform'
 
 const variants: Record<Variant, string> = {
   primary: 'bg-garnet text-paper hover:bg-garnet-deep shadow-[0_10px_30px_-12px_rgba(176,40,52,0.7)]',
@@ -24,9 +24,9 @@ const variants: Record<Variant, string> = {
 }
 
 /**
- * CTA button with subtle magnetic pull toward the cursor and an :active press.
- * Magnetic physics run on motion values (off the React render path) and collapse
- * to static under reduced motion. Labels stay on one line (no wrap).
+ * CTA button with a subtle magnetic pull toward the cursor and a spring press.
+ * Magnetic physics run through GSAP quickTo (interruptible, off the React render
+ * path) and collapse to static under reduced motion. Labels stay on one line.
  */
 export function Button({
   children,
@@ -36,43 +36,58 @@ export function Button({
   onClick,
   'aria-label': ariaLabel,
 }: ButtonProps) {
-  const reduce = useReducedMotion()
   const ref = useRef<HTMLElement>(null)
-  const mx = useMotionValue(0)
-  const my = useMotionValue(0)
-  const x = useSpring(mx, { stiffness: 220, damping: 18 })
-  const y = useSpring(my, { stiffness: 220, damping: 18 })
+  const xTo = useRef<gsap.QuickToFunc | null>(null)
+  const yTo = useRef<gsap.QuickToFunc | null>(null)
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion() || !ref.current) return
+      xTo.current = gsap.quickTo(ref.current, 'x', { duration: 0.5, ease: 'power3.out' })
+      yTo.current = gsap.quickTo(ref.current, 'y', { duration: 0.5, ease: 'power3.out' })
+    },
+    { scope: ref },
+  )
 
   function handleMove(e: React.MouseEvent) {
-    if (reduce || !ref.current) return
+    if (!xTo.current || !yTo.current || !ref.current) return
     const r = ref.current.getBoundingClientRect()
-    mx.set((e.clientX - (r.left + r.width / 2)) * 0.18)
-    my.set((e.clientY - (r.top + r.height / 2)) * 0.28)
+    xTo.current((e.clientX - (r.left + r.width / 2)) * 0.2)
+    yTo.current((e.clientY - (r.top + r.height / 2)) * 0.3)
   }
   function reset() {
-    mx.set(0)
-    my.set(0)
+    xTo.current?.(0)
+    yTo.current?.(0)
+    if (ref.current) gsap.to(ref.current, { scale: 1, duration: 0.4, ease: 'power3.out' })
+  }
+  function press() {
+    if (ref.current && !prefersReducedMotion())
+      gsap.to(ref.current, { scale: 0.96, duration: 0.18, ease: 'power2.out' })
+  }
+  function release() {
+    if (ref.current && !prefersReducedMotion())
+      gsap.to(ref.current, { scale: 1, duration: 0.3, ease: 'power2.out' })
   }
 
   const cls = `${base} ${variants[variant]} ${className}`
-  const Tag = (href ? motion.a : motion.button) as typeof motion.a
+  const handlers = {
+    onClick,
+    'aria-label': ariaLabel,
+    className: cls,
+    onMouseMove: handleMove,
+    onMouseLeave: reset,
+    onPointerDown: press,
+    onPointerUp: release,
+  }
 
-  return (
-    <Tag
-      // @ts-expect-error ref type differs between a/button but is valid for both
-      ref={ref}
-      href={href}
-      onClick={onClick}
-      aria-label={ariaLabel}
-      type={href ? undefined : 'button'}
-      className={cls}
-      style={{ x, y }}
-      whileTap={reduce ? undefined : { scale: 0.97 }}
-      onMouseMove={handleMove}
-      onMouseLeave={reset}
-    >
+  return href ? (
+    <a ref={ref as React.Ref<HTMLAnchorElement>} href={href} {...handlers}>
       {children}
-    </Tag>
+    </a>
+  ) : (
+    <button ref={ref as React.Ref<HTMLButtonElement>} type="button" {...handlers}>
+      {children}
+    </button>
   )
 }
 

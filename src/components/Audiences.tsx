@@ -1,5 +1,6 @@
 import { Check, ArrowRight } from '@phosphor-icons/react'
 import { Reveal } from './Reveal'
+import { SectionHeader } from './Section'
 import { AUDIENCES, type Audience } from '../content'
 
 function Panel({ audience, delay }: { audience: Audience; delay: number }) {
@@ -64,15 +65,11 @@ export function Audiences() {
   return (
     <section id="audiences" className="scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
       <div className="mx-auto max-w-7xl">
-        <Reveal className="max-w-2xl">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-[2.6rem] sm:leading-tight">
-            One partner on both ends of the bridge
-          </h2>
-          <p className="mt-4 text-lg leading-relaxed text-ink-500">
-            German companies get a reliable pipeline. Vietnamese candidates get a fair, fully
-            supported route. We answer to both.
-          </p>
-        </Reveal>
+        <SectionHeader
+          eyebrow="Who we serve"
+          title="One partner on both ends of the bridge"
+          intro="German companies get a reliable pipeline. Vietnamese candidates get a fair, fully supported route. We answer to both."
+        />
 
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
           {AUDIENCES.map((a, i) => (

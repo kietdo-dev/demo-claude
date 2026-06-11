@@ -1,11 +1,27 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { useRef } from 'react'
 import { Monogram } from './Brand'
 import { EMPLOYERS } from '../content'
+import { gsap, useGSAP, prefersReducedMotion } from '../lib/gsap'
 
-/** The page's single marquee: employer logos drifting horizontally. */
+/** The page's single marquee: employer logos drifting horizontally (GSAP loop). */
 export function LogoWall() {
-  const reduce = useReducedMotion()
+  const trackRef = useRef<HTMLDivElement>(null)
+  const reduce = prefersReducedMotion()
   const track = [...EMPLOYERS, ...EMPLOYERS]
+
+  useGSAP(
+    () => {
+      if (reduce || !trackRef.current) return
+      // Track holds two copies; sliding -50% loops seamlessly.
+      gsap.to(trackRef.current, {
+        xPercent: -50,
+        duration: 28,
+        ease: 'none',
+        repeat: -1,
+      })
+    },
+    { scope: trackRef },
+  )
 
   return (
     <section aria-label="Employers who hire through us" className="border-y border-line bg-paper-dim/60">
@@ -22,17 +38,13 @@ export function LogoWall() {
               ))}
             </div>
           ) : (
-            <motion.div
-              className="flex w-max gap-10 pr-10"
-              animate={{ x: ['0%', '-50%'] }}
-              transition={{ duration: 28, ease: 'linear', repeat: Infinity }}
-            >
+            <div ref={trackRef} className="flex w-max gap-10 pr-10">
               {track.map((e, i) => (
                 <div key={`${e.name}-${i}`} className="shrink-0">
                   <Monogram {...e} />
                 </div>
               ))}
-            </motion.div>
+            </div>
           )}
         </div>
       </div>
